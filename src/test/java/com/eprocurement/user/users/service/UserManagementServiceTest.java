@@ -291,6 +291,32 @@ Assertions.assertThrows(DuplicateResourceException.class,() -> userManagementSer
 
     @Test
     @Transactional
+    public void givenUpdateUserRequestAndOldUserHavingTwoBu_whenUpdateBuyerToRemoveOneBu_thenRemoveOneBu(){
+
+        User user = buildUserEntity("test",INITIAL_PASSWORD,"test@yopmail.com","test","user",UserHierarchyLevelEnum.EMPLOYEE);
+        userRepository.save(user);
+        UserPermissionEntity userPermissionEntity= buildUserPermissionEntity(FunctionalPermissionEnum.PR_BU_VIEW,user);
+        userPermissionRepository.save(userPermissionEntity);
+        BusinessUnit businessUnit = buildBusinessUnitEntity("test-bu","test bu","test bu");
+        BusinessUnit savedBu = businessUnitRepository.save(businessUnit);
+        UserBuDetailsEntity userBuDetails = buildUserBuDetailsEntity(user,businessUnit);
+        userBuDetailsRepository.save(userBuDetails);
+        BusinessUnit businessUnit2 = buildBusinessUnitEntity("test-bu2","test bu2","test bu2");
+        BusinessUnit savedBu2 = businessUnitRepository.save(businessUnit2);
+        UserBuDetailsEntity userBuDetails2 = buildUserBuDetailsEntity(user,businessUnit2);
+        userBuDetailsRepository.save(userBuDetails2);
+        UserCreationRequestDto userCreationRequestDto = buildUserCreationRequestDto("test",null,"test@yopmail.com","test","user",UserHierarchyLevelEnum.EMPLOYEE
+                ,null,Collections.singletonList(savedBu.getId()));
+        UserCreationResponseDto userCreationResponseDto = userManagementService.createOrUpdateBuyer(userCreationRequestDto).getData();
+        Assertions.assertEquals(Collections.singletonList(savedBu.getId()), userCreationResponseDto.getBuIdList());
+        List<UserBuDetailsEntity> userBuDetailsEntities = userBuDetailsRepository.findByUser(user);
+        Assertions.assertEquals(1, userBuDetailsEntities.size());
+
+    }
+
+
+    @Test
+    @Transactional
     public void givenUpdateUserRequestAndOldUser_whenUpdateBuyerToAddAndRemoveBu_thenUpdateBuyerWithOldAndBu(){
 
         User user = buildUserEntity("test",INITIAL_PASSWORD,"test@yopmail.com","test","user",UserHierarchyLevelEnum.EMPLOYEE);
