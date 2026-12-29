@@ -4,6 +4,7 @@ package com.eprocurement.user.users.mapper;
 import com.eprocurement.user.users.dto.SignUpRequestDto;
 import com.eprocurement.user.users.dto.UserCreationRequestDto;
 import com.eprocurement.user.users.dto.UserCreationResponseDto;
+import com.eprocurement.user.users.dto.UserListResponseDto;
 import com.eprocurement.user.users.entity.User;
 import com.eprocurement.user.users.enums.FunctionalPermissionEnum;
 import org.mapstruct.Mapper;
@@ -23,4 +24,8 @@ public interface UserManagementMapper {
 
 
     User toEntity(UserCreationRequestDto userCreationRequestDto);
+
+    UserListResponseDto toListResponseDto(User user);
+
+    List<UserListResponseDto> toListResponseDtoList(List<User> userList);
 }
